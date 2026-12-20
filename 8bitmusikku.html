@@ -80,13 +80,20 @@ button:disabled{opacity:.55;cursor:default}
 #grid button.ghost{background:color-mix(in srgb,var(--accent) 18%,#232339);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 48%,transparent)}
 #grid button.on.shared{outline:2px dotted #19162e;outline-offset:-5px}
 #tools,#tracks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#tools{align-items:center}
+#copyMode{min-width:0;height:38px;padding:0 6px;font-size:13px}
+#deleteBar{color:#ffabbd}
 #tools button,#tracks button{font-size:13px;padding:0 10px;min-height:38px}
 #ghost[aria-pressed=true],#more{color:var(--mint);border-color:#347262}
 #remove{color:#ffabbd}
 #remove[hidden]{display:none}
 #hint{font-size:12px;color:#c6c5de;align-self:center}
 @media(max-width:800px){
- #tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #copyMode,#duplicate,#deleteBar{grid-column:span 2}
+ #copy,#paste{grid-row:1}
+ #copy{grid-column:3}
+ #paste{grid-column:4}
  #tools button,#tracks button{padding:0 4px}
  #ghost{grid-column:1/-1}
  #tracks button{flex:auto}
@@ -110,9 +117,13 @@ button:disabled{opacity:.55;cursor:default}
 <button aria-label="Birama berikutnya" onclick="goBar(bar+1)">›</button>
 </div><div class=row id=bars></div><button class=bar id=add onclick="addBar()">＋ Birama</button></div>
 <div id=tools>
-<button id=duplicate onclick="duplicateBar()">Duplikat</button>
+<select id=copyMode aria-label="Cakupan salin dan tempel" onchange="clipboard=null;draw()">
+<option value=all>Semua trek</option><option value=track>Trek aktif</option>
+</select>
 <button id=copy onclick="copyBar()">Salin</button>
 <button id=paste onclick="pasteBar()">Tempel</button>
+<button id=duplicate onclick="duplicateBar()">Duplikat birama</button>
+<button id=deleteBar onclick="deleteBar()">Hapus birama</button>
 <button id=ghost onclick="onion=!onion;draw()"></button>
 </div>
 <div class=tabs id=tabs></div>
@@ -131,7 +142,7 @@ button:disabled{opacity:.55;cursor:default}
 <span id=mode></span>
 <div id=steps><button onclick="showHalf(0)">1–8</button><button onclick="showHalf(1)">9–16</button></div>
 </div><div class=scroll><div id=grid></div></div>
-<div class="row bottom"><button id=mute onclick="volume.value=volume.value==0?75:0;level()">Volume</button><input aria-label=Volume type=range id=volume oninput="level()"><b id=percent></b><div class=space></div><button onclick="undo()" id=back>↶ Urungkan</button><button onclick="edit();song.notes[track][bar].fill(0);draw()">Kosongkan birama</button></div></article><footer>Klik kotak untuk memasang atau menghapus nada • Spasi untuk putar atau jeda<br><br>MP3 menggunakan LAME melalui lamejs 1.2.1 · <a style="color:inherit" href="https://lame.sourceforge.net/" target="_blank" rel="noopener">LAME</a> · <a style="color:inherit" href="https://www.npmjs.com/package/lamejs/v/1.2.1" target="_blank" rel="noopener">Sumber LGPL</a></footer>
+<div class="row bottom"><button id=mute onclick="volume.value=volume.value==0?75:0;level()">Volume</button><input aria-label=Volume type=range id=volume oninput="level()"><b id=percent></b><div class=space></div><button onclick="undo()" id=back>↶ Urungkan</button><button onclick="edit();song.notes[track][bar].fill(0);draw()">Kosongkan trek di birama ini</button></div></article><footer>Klik kotak untuk memasang atau menghapus nada • Spasi untuk putar atau jeda<br><br>MP3 menggunakan LAME melalui lamejs 1.2.1 · <a style="color:inherit" href="https://lame.sourceforge.net/" target="_blank" rel="noopener">LAME</a> · <a style="color:inherit" href="https://www.npmjs.com/package/lamejs/v/1.2.1" target="_blank" rel="noopener">Sumber LGPL</a></footer>
 <script type="text/plain" id="encoder">
 /* Can I use LAME in my commercial program?  
 
@@ -526,14 +537,31 @@ function duplicateBar(){
  for(const part of song.notes)part.splice(bar+1,0,part[bar].slice())
  goBar(bar+1)
 }
+function deleteBar(){
+ if(count()<=1||!confirm('Hapus birama '+(bar+1)+' dari semua trek? Birama berikutnya akan bergeser maju.'))return
+ edit()
+ for(const part of song.notes)part.splice(bar,1)
+ if(bar<beginBar)beginBar--
+ if(bar<=endBar&&endBar>beginBar)endBar--
+ goBar(Math.min(bar,count()-1))
+}
 function copyBar(){
- clipboard={number:bar+1,rows:song.notes.map(part=>part[bar].slice())}
+ const source=$('copyMode').value==='track'?track:null
+ const parts=source===null?song.notes:[song.notes[source]]
+ clipboard={number:bar+1,source,rows:parts.map(part=>part[bar].slice())}
  draw()
 }
+function canPaste(){
+ return clipboard!==null&&(clipboard.source===null||(clipboard.source===3)===(track===3))
+}
 function pasteBar(){
- if(!clipboard)return
+ if(!canPaste())return
  edit()
- clipboard.rows.forEach((row,i)=>song.notes[i][bar]=row.slice())
+ if(clipboard.source===null){
+  clipboard.rows.forEach((row,i)=>song.notes[i][bar]=row.slice())
+ }else{
+  song.notes[track][bar]=clipboard.rows[0].slice()
+ }
  draw()
 }
 function addMelody(){
@@ -574,8 +602,8 @@ function selectTrack(n,only=solo){
  if(restart)toggle()
 }
 let song,track=0,bar=0,hist=[],ctx,src,start,offset=0,follow=false
-function edit(){hist.push(JSON.stringify({song,track,bar,half}));if(hist.length>60)hist.shift();stopSong()}
-function undo(){if(hist.length){stopSong();({song,track,bar,half}=JSON.parse(hist.pop()));clipboard=null;draw()}}
+function edit(){hist.push(JSON.stringify({song,track,bar,half,beginBar,endBar}));if(hist.length>60)hist.shift();stopSong()}
+function undo(){if(hist.length){stopSong();({song,track,bar,half,beginBar,endBar}=JSON.parse(hist.pop()));clipboard=null;draw()}}
 function newSong(){
 if(!confirm('Mulai lagu kosong? Lagu saat ini belum tentu tersimpan. Pilih Batal untuk menyimpannya dulu.'))return
 edit()
@@ -656,8 +684,12 @@ for(const key of Object.keys(defaults(0)))$(key).selectedIndex=key==='scale'?son
 syncScope()
 bar=Math.min(bar,count()-1)
 $('duplicate').disabled=count()>=64
-$('paste').disabled=!clipboard
-$('hint').textContent=clipboard?'Salinan birama '+clipboard.number+' · semua trek':''
+$('deleteBar').disabled=count()<=1
+$('paste').disabled=!canPaste()
+$('hint').textContent=clipboard
+ ? 'Disalin dari birama '+clipboard.number+' · '+(clipboard.source===null?'semua trek':trackName(clipboard.source))+
+   (canPaste()?'':clipboard.source===3?' · Pilih Drum untuk menempel':' · Pilih trek bernada untuk menempel')
+ : ''
 $('remove').hidden=track<4
 $('remove').textContent='Hapus '+trackName(track)
 $('ghost').disabled=bar===0
