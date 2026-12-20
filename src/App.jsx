@@ -1,8 +1,15 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import { Header, Transport } from './Controls.jsx'
 import { Bars, Tracks, Grid } from './Editor.jsx'
-import { generate, trackColor } from './project.js'
+import { restoreDraft, saveDraft } from './draft.js'
+import { trackColor } from './project.js'
 import { usePlayer } from './usePlayer.js'
 
 const mobile = matchMedia('(max-width:800px)')
@@ -11,8 +18,25 @@ function subscribe(fn) {
   return () => mobile.removeEventListener('change', fn)
 }
 const initial = (song) => ({ song, bar: 0, track: 0, half: 0, range: null })
+const messages = {
+  ready: 'Perubahan akan disimpan otomatis di perangkat ini.',
+  saved: '✓ Draf tersimpan di perangkat ini.',
+  restored: '✓ Draf terakhir dipulihkan dari perangkat ini.',
+  unavailable:
+    'Draf lokal tidak bisa dibuka. Gunakan Buka untuk memuat cadangan JSON.',
+  failed: 'Draf belum tersimpan. Tekan Simpan untuk mengunduh cadangan JSON.',
+}
 function App() {
-  const [state, setState] = useState(() => initial(generate()))
+  const [draft] = useState(restoreDraft)
+  const [state, setState] = useState(() => initial(draft.song))
+  const [status, setStatus] = useState(draft.status)
+  const previous = useRef(draft.song)
+  useLayoutEffect(() => {
+    // Never overwrite a stored draft merely by opening the editor.
+    if (previous.current === state.song) return
+    previous.current = state.song
+    setStatus(saveDraft(state.song))
+  }, [state.song])
   const [history, setHistory] = useState([])
   const [solo, setSolo] = useState(false)
   const [clip, setClip] = useState(null)
@@ -75,6 +99,9 @@ function App() {
     <>
       <Header song={song} load={load}>
         <div style={{ '--accent': trackColor(track) }}>
+          <div id="autosave" role="status" data-status={status}>
+            {messages[status]}
+          </div>
           <Transport
             player={player}
             bpm={song.bpm}

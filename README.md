@@ -24,7 +24,13 @@ Mulai birama kedua, **Bayangan** menunjukkan nada birama sebelumnya pada trek ak
 
 Pilih **Semua trek** atau **Trek aktif**, lalu tekan **Salin**. Pilih birama tujuan dan tekan **Tempel** untuk mengganti 16 langkah. Dalam mode **Trek aktif**, hanya trek yang dipilih saat menempel yang berubah. Kamu bisa menyalin antar trek bernada. Drum hanya bisa ditempel ke Drum. Mengganti mode salin mengosongkan salinan sementara. Gunakan **Urungkan** untuk memulihkan perubahan. Salinan sementara dihapus saat struktur trek atau tangga nada berubah, saat mengurungkan edit, atau ketika mengganti lagu.
 
-Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan empat trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi. Simpan proyek JSON sebelum menutup atau memuat ulang aplikasi.
+Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan empat trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi.
+
+## Simpan otomatis
+
+Setiap perubahan lagu langsung disimpan sebagai satu draf lokal. Buka kembali aplikasi di browser dan perangkat yang sama untuk memulihkannya, termasuk saat offline. Membuat lagu baru, membuka proyek, memilih tema, atau mengacak lagu mengganti draf tersebut. Riwayat Urungkan hanya tersedia selama sesi aktif.
+
+Gunakan **Simpan** untuk mengunduh cadangan JSON sebelum mengganti lagu atau membersihkan data situs. Penyimpanan lokal tidak disinkronkan antarperangkat. Data sesi privat bisa hilang ketika sesi ditutup.
 
 ## Pengembangan React
 

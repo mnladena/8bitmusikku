@@ -684,3 +684,17 @@ button:disabled {
     font-size: 12px;
   }
 }
+
+#autosave {
+  margin-top: 10px;
+  color: var(--mint);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#autosave[data-status='ready'] {
+  color: #c6c5de;
+}
+#autosave[data-status='failed'],
+#autosave[data-status='unavailable'] {
+  color: #ffb766;
+}
