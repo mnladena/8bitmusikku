@@ -26,6 +26,16 @@ Pilih **Semua trek** atau **Trek aktif**, lalu tekan **Salin**. Pilih birama tuj
 
 Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan empat trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi. Simpan proyek JSON sebelum menutup atau memuat ulang aplikasi.
 
-## Pemeliharaan
+## Pengembangan React
 
-Samakan isi index.html dan 8bitmusikku.html saat memperbarui editor. Naikkan nomor versi cache di sw.js setiap kali aset berubah. Tutup semua jendela aplikasi lalu buka kembali untuk menggunakan pembaruan yang sudah diunduh.
+Gunakan Node.js 22 dan npm. Jalankan `npm ci` untuk memasang dependensi, `npm test` untuk menguji format proyek dan `npm run build` untuk membuat aplikasi. Jalankan `npm start` untuk membangun dan membuka server lokal dengan Python. Setelah mengubah kode, jalankan build lagi lalu muat ulang browser.
+
+- `src/App.jsx` mengelola proyek, riwayat perubahan dan pilihan trek.
+- `src/Editor.jsx` dan `src/Controls.jsx` berisi komponen editor, pemutaran dan pengelolaan berkas.
+- `src/project.js` menangani tema, tangga nada dan impor JSON.
+- `src/audio.js`, `src/usePlayer.js` dan `src/encoder.txt` menangani sintesis, pemutaran dan ekspor.
+- `src/studio.css`, `src/sky.js` dan `src/template.html` mengatur tampilan.
+
+## Publikasi
+
+Edit sumber di `src/`. Build esbuild menyertakan React dan aset editor dalam `index.html` dan `8bitmusikku.html` untuk penggunaan lokal tanpa CDN. Nomor versi cache di `sw.js` dibuat otomatis berdasarkan isi aplikasi. Sertakan ketiga berkas hasil build dalam commit ke cabang `main` untuk GitHub Pages. Tutup semua jendela aplikasi lalu buka kembali untuk menggunakan pembaruan yang sudah diunduh.
