@@ -8,7 +8,8 @@ import {
 import { createRoot } from 'react-dom/client'
 import { Header, Transport } from './Controls.jsx'
 import { Bars, Tracks, Grid } from './Editor.jsx'
-import { restoreDraft, saveDraft } from './draft.js'
+import { restoreLibrary, persistLibrary, entry, titleFor } from './draft.js'
+import { Library } from './Library.jsx'
 import { trackColor } from './project.js'
 import { usePlayer } from './usePlayer.js'
 
@@ -20,23 +21,38 @@ function subscribe(fn) {
 const initial = (song) => ({ song, bar: 0, track: 0, half: 0, range: null })
 const messages = {
   ready: 'Perubahan akan disimpan otomatis di perangkat ini.',
-  saved: '✓ Draf tersimpan di perangkat ini.',
-  restored: '✓ Draf terakhir dipulihkan dari perangkat ini.',
+  saved: 'âœ“ Lagu tersimpan di perangkat ini.',
+  restored: 'âœ“ Lagu terakhir dibuka kembali.',
   unavailable:
-    'Draf lokal tidak bisa dibuka. Gunakan Buka untuk memuat cadangan JSON.',
-  failed: 'Draf belum tersimpan. Tekan Simpan untuk mengunduh cadangan JSON.',
+    'Pustaka tidak bisa dibuka. Gunakan Ekspor JSON untuk mencadangkan lagu.',
+  conflict:
+    'Pustaka berubah di tab lain. Ekspor JSON sebelum memuat ulang aplikasi.',
+  failed: 'Lagu belum tersimpan. Gunakan Ekspor JSON untuk membuat cadangan.',
 }
 function App() {
-  const [draft] = useState(restoreDraft)
-  const [state, setState] = useState(() => initial(draft.song))
-  const [status, setStatus] = useState(draft.status)
-  const previous = useRef(draft.song)
+  const [start] = useState(restoreLibrary)
+  const [library, setLibrary] = useState(() => ({
+    items: start.items,
+    active: start.active,
+  }))
+  const current = library.items[library.active]
+  const [state, setState] = useState(() => initial(current.song))
+  const [status, setStatus] = useState(start.status)
+  const raw = useRef(start.raw)
+  function store(next) {
+    const result = persistLibrary(next, raw.current)
+    setStatus(result.status)
+    if (result.status !== 'saved') return false
+    raw.current = result.raw
+    setLibrary(next)
+    return true
+  }
   useLayoutEffect(() => {
-    // Never overwrite a stored draft merely by opening the editor.
-    if (previous.current === state.song) return
-    previous.current = state.song
-    setStatus(saveDraft(state.song))
-  }, [state.song])
+    if (state.song === current.song) return
+    const items = library.items.slice()
+    items[library.active] = entry(state.song, current.title)
+    store({ ...library, items })
+  }, [state.song, library])
   const [history, setHistory] = useState([])
   const [solo, setSolo] = useState(false)
   const [clip, setClip] = useState(null)
@@ -68,6 +84,45 @@ function App() {
     setSolo(false)
     setClip(null)
   }
+  function manage(mode, project, title, index) {
+    if (song !== current.song && mode !== 'rename' && mode !== 'delete') {
+      alert('Perubahan belum tersimpan. Ekspor JSON sebelum berpindah lagu.')
+      return false
+    }
+    const items = library.items.slice()
+    let active = library.active
+    if (mode === 'switch') active = index
+    else if (mode === 'delete') {
+      items.splice(active, 1)
+      active = Math.min(active, items.length - 1)
+    } else if (mode === 'rename') {
+      items[active] = entry(song, title)
+    } else {
+      const base = title || titleFor(project)
+      let name = base
+      for (
+        let n = 2;
+        items.some((i) => i.title.toLowerCase() === name.toLowerCase());
+        n++
+      )
+        name = base.slice(0, 52) + ' (' + n + ')'
+      active = items.push(entry(project, name)) - 1
+    }
+    if (!store({ items, active })) {
+      alert(
+        'Pustaka tidak bisa disimpan. Ekspor JSON untuk mencadangkan lagu saat ini.',
+      )
+      return false
+    }
+    if (mode !== 'rename') {
+      player.stop()
+      setState(initial(items[active].song))
+      setHistory([])
+      setSolo(false)
+      setClip(null)
+    }
+    return true
+  }
   function undo() {
     player.stop()
     setState(history[history.length - 1])
@@ -97,7 +152,13 @@ function App() {
   }
   return (
     <>
-      <Header song={song} load={load}>
+      <Header
+        song={song}
+        title={current.title}
+        load={load}
+        importSong={(project) => manage('import', project)}
+      >
+        <Library library={library} song={song} action={manage} />
         <div style={{ '--accent': trackColor(track) }}>
           <div id="autosave" role="status" data-status={status}>
             {messages[status]}
@@ -133,7 +194,7 @@ function App() {
               <b id="percent">{volume}%</b>
               <div className="space" />
               <button id="back" disabled={!history.length} onClick={undo}>
-                ↶ Urungkan
+                â†¶ Urungkan
               </button>
               <button onClick={() => edit((s) => s.notes[track][bar].fill(0))}>
                 Kosongkan trek di birama ini
@@ -141,11 +202,11 @@ function App() {
             </div>
           </article>
           <footer>
-            Klik kotak untuk memasang atau menghapus nada • Spasi untuk putar
+            Klik kotak untuk memasang atau menghapus nada â€¢ Spasi untuk putar
             atau jeda
             <br />
             <br />
-            MP3 menggunakan LAME melalui lamejs 1.2.1 ·{' '}
+            MP3 menggunakan LAME melalui lamejs 1.2.1 Â·{' '}
             <a
               style={{ color: 'inherit' }}
               href="https://lame.sourceforge.net/"
@@ -154,7 +215,7 @@ function App() {
             >
               LAME
             </a>{' '}
-            ·{' '}
+            Â·{' '}
             <a
               style={{ color: 'inherit' }}
               href="https://www.npmjs.com/package/lamejs/v/1.2.1"

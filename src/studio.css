@@ -698,3 +698,76 @@ button:disabled {
 #autosave[data-status='unavailable'] {
   color: #ffb766;
 }
+
+#title {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.library {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.library label {
+  color: #c6c5de;
+  font-size: 14px;
+}
+.library select {
+  flex: 1;
+  min-width: 125px;
+  max-width: 100%;
+  color: var(--mint);
+}
+.library button {
+  padding: 0 10px;
+}
+#deleteSong,
+.library [role='alert'] {
+  color: #ffabbd;
+}
+.library dialog {
+  width: min(92vw, 390px);
+  background: #1a1a2c;
+  color: white;
+  border: 1px solid #494965;
+  border-radius: 14px;
+  padding: 22px;
+}
+.library dialog::backdrop {
+  background: #080819bb;
+}
+.library form {
+  display: grid;
+  gap: 14px;
+}
+.library input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.library form .row {
+  justify-content: flex-end;
+}
+@media (max-width: 800px) {
+  .library {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .library select,
+  .library > label {
+    grid-column: 1/-1;
+    width: 100%;
+    min-width: 0;
+  }
+  .library button {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  .library #rename:last-of-type {
+    grid-column: 1/-1;
+  }
+}

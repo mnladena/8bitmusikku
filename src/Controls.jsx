@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { names, parseProject, blank, generate } from './project.js'
+import { names, parseProject, generate } from './project.js'
 import { wav, download, exportMp3 } from './audio.js'
 import { paint } from './sky.js'
 export function Icon({ path }) {
@@ -9,34 +9,37 @@ export function Icon({ path }) {
     </svg>
   )
 }
-export function Header({ song, load, children }) {
+export function Header({ song, title, load, importSong, children }) {
   const file = useRef(null),
     canvas = useRef(null)
   const [busy, setBusy] = useState(false)
-  const title = song.custom === true ? 'Lagu Baru' : names[song.t]
+  const filename = title.replace(/[\\/:*?"<>|]/g, '_')
   useEffect(() => paint(canvas.current), [])
   async function open(e) {
     const f = e.target.files[0]
     e.target.value = ''
     if (!f) return
     try {
-      load(parseProject(await f.text()))
+      const project = parseProject(await f.text())
+      if (typeof project.title !== 'string')
+        project.title = f.name.replace(/\.json$/i, '')
+      importSong(project)
     } catch {
       alert('Pilih file proyek JSON dari 8bitmusikku.')
     }
   }
   function save(audio) {
     download(
-      new Blob([audio ? wav(song) : JSON.stringify(song)], {
+      new Blob([audio ? wav(song) : JSON.stringify({ ...song, title })], {
         type: audio ? 'audio/wav' : 'application/json',
       }),
-      title + (audio ? '.wav' : '.json'),
+      filename + (audio ? '.wav' : '.json'),
     )
   }
   async function mp3() {
     setBusy(true)
     try {
-      await exportMp3(song, title + '.mp3')
+      await exportMp3(song, filename + '.mp3')
     } finally {
       setBusy(false)
     }
@@ -50,19 +53,9 @@ export function Header({ song, load, children }) {
         <strong>
           8bit<span>musikku</span>
         </strong>
-        <button
-          onClick={() =>
-            confirm(
-              'Mulai lagu kosong? Pastikan lagu saat ini sudah disimpan.',
-            ) && load(blank())
-          }
-        >
-          <Icon path="M12 4V20M4 12H20" />
-          Buat baru
-        </button>
         <button onClick={() => file.current.click()}>
           <Icon path="M3 6V4H9L11 6H21V10H3V6M3 10V20H19L22 10Z" />
-          Buka
+          Impor JSON
         </button>
         <input
           hidden
@@ -74,7 +67,7 @@ export function Header({ song, load, children }) {
         />
         <button onClick={() => save(false)}>
           <Icon path="M3 3H17L21 7V21H3ZM7 3V10H16V3M8 21V15H16V21" />
-          Simpan
+          Ekspor JSON
         </button>
         <button className="primary" onClick={() => save(true)}>
           <Icon path="M12 3V15M7 10L12 15L17 10M4 16V21H20V16" />

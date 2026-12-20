@@ -26,11 +26,13 @@ Pilih **Semua trek** atau **Trek aktif**, lalu tekan **Salin**. Pilih birama tuj
 
 Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan empat trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi.
 
-## Simpan otomatis
+## Lagu saya
 
-Setiap perubahan lagu langsung disimpan sebagai satu draf lokal. Buka kembali aplikasi di browser dan perangkat yang sama untuk memulihkannya, termasuk saat offline. Membuat lagu baru, membuka proyek, memilih tema, atau mengacak lagu mengganti draf tersebut. Riwayat Urungkan hanya tersedia selama sesi aktif.
+Pilih **Buat baru** untuk menamai lagu kosong, **Ganti nama** untuk mengubah judul, atau **Simpan sebagai** untuk membuat salinan yang bisa diedit terpisah. Pilih judul dari **Lagu saya** untuk berpindah lagu. **Hapus lagu** tersedia saat ada lebih dari satu lagu. Penghapusan bersifat permanen setelah konfirmasi.
 
-Gunakan **Simpan** untuk mengunduh cadangan JSON sebelum mengganti lagu atau membersihkan data situs. Penyimpanan lokal tidak disinkronkan antarperangkat. Data sesi privat bisa hilang ketika sesi ditutup.
+Perubahan tersimpan otomatis pada lagu aktif. Pemilihan tema dan Acak lagu mengubah lagu aktif. Buat salinan terlebih dahulu jika ingin mempertahankan versi awal. Riwayat Urungkan direset saat berpindah lagu.
+
+Pustaka tersimpan lokal di browser dan perangkat yang sama, termasuk saat offline. Draf versi lama dibuka otomatis. Kapasitas mengikuti batas penyimpanan browser. Gunakan **Ekspor JSON** untuk cadangan sebelum membersihkan data situs atau berpindah perangkat. **Impor JSON** menambahkan lagu baru tanpa mengganti lagu lain.
 
 ## Pengembangan React
 
