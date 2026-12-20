@@ -1,5 +1,5 @@
 const cachePrefix = '8bitmusikku-' + self.registration.scope + '-'
-const version = cachePrefix + '2'
+const version = cachePrefix + '3'
 const assets = ['index.html','8bitmusikku.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 const urls = assets.map(path => new URL(path,self.registration.scope).href)
 
