@@ -2,7 +2,7 @@
 
 [Buka dan pasang 8bitmusikku](https://mnladena.github.io/8bitmusikku/)
 
-Studio musik 8-bit dengan 12 tema, editor empat trek, dan ekspor WAV/MP3.
+Studio musik 8-bit dengan 12 tema, editor lima trek, dan ekspor WAV/MP3.
 
 ## Menjalankan PWA
 
@@ -12,7 +12,11 @@ Pilih **Pasang aplikasi** saat tersedia atau gunakan menu pemasangan browser. Di
 
 ## Mengedit lagu
 
-Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan tiga trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi. Simpan proyek JSON sebelum menutup atau memuat ulang aplikasi.
+Pada layar kecil, pindah antara langkah **1–8** dan **9–16** dengan tombol di atas grid. Pilih birama melalui daftar atau tombol panah.
+
+Pilih **Melodi 2** dan ketuk kotak nada untuk membuat melodi tambahan. Trek ini mulai kosong dan memiliki pengaturan suara sendiri. Aktifkan **Solo** untuk mendengar trek yang dipilih, lalu tekan lagi untuk kembali ke semua trek. Ekspor selalu mengikuti volume seluruh trek.
+
+Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan empat trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi. Simpan proyek JSON sebelum menutup atau memuat ulang aplikasi.
 
 ## Pemeliharaan
 
