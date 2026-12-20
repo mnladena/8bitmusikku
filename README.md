@@ -1,1 +1,19 @@
 # 8bitmusikku
+
+[Buka dan pasang 8bitmusikku](https://mnladena.github.io/8bitmusikku/)
+
+Studio musik 8-bit dengan 12 tema, editor empat trek, dan ekspor WAV/MP3.
+
+## Menjalankan PWA
+
+Jalankan `python -m http.server 8176 --bind 127.0.0.1` di folder proyek dan buka http://127.0.0.1:8176/ di Chrome atau Edge. Untuk akses dari ponsel, unggah kedua HTML, sw.js, manifest.webmanifest, dan ketiga ikon PNG ke satu folder di hosting HTTPS. Sertakan folder lisensi saat mendistribusikan aplikasi.
+
+Pilih **Pasang aplikasi** saat tersedia atau gunakan menu pemasangan browser. Di Safari iPhone gunakan Bagikan lalu Tambahkan ke Layar Utama. Setelah kunjungan pertama dan penyimpanan cache selesai, editor serta ekspor tersedia offline. Membuka HTML langsung hanya menjalankan editor biasa.
+
+## Mengedit lagu
+
+Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan tiga trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi. Simpan proyek JSON sebelum menutup atau memuat ulang aplikasi.
+
+## Pemeliharaan
+
+Samakan isi index.html dan 8bitmusikku.html saat memperbarui editor. Naikkan nomor versi cache di sw.js setiap kali aset berubah. Tutup semua jendela aplikasi lalu buka kembali untuk menggunakan pembaruan yang sudah diunduh.
