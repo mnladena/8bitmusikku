@@ -28,6 +28,8 @@ Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menye
 
 Atur **Volume nada** (Normal, Pelan, Keras) dan, di trek melodi, **Efek nada** sebelum mengklik kotak. Efek nada menggantikan efek trek untuk nada itu saja. **Slide** meluncur dari nada sebelumnya di trek yang sama. Klik nada yang sudah ada dengan pengaturan berbeda untuk menimpanya, atau dengan pengaturan sama untuk menghapusnya.
 
+Pilih **Akor arpeggio** di tab melodi untuk mengatur nada yang dimainkan efek Arpeggio: Otomatis, Mayor, Minor, Sus4, Mayor 7, Minor 7, Power, atau Oktaf. Trek Drum punya delapan bunyi: Kick, Snare, Hat, Open, Tom rendah, Tom tinggi, Crash, dan Clap. Setiap langkah drum memainkan satu bunyi, seperti kanal drum konsol 8-bit.
+
 ## Lagu saya
 
 Pilih **Buat baru** untuk menamai lagu kosong, **Ganti nama** untuk mengubah judul, atau **Simpan sebagai** untuk membuat salinan yang bisa diedit terpisah. Pilih judul dari **Lagu saya** untuk berpindah lagu. **Hapus lagu** tersedia saat ada lebih dari satu lagu. Penghapusan bersifat permanen setelah konfirmasi.

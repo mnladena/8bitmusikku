@@ -43,7 +43,7 @@ test('invalid project data is rejected', () => {
   p.melodies[0].voice = 100
   assert.throws(() => reload(p))
   p.melodies[0].voice = 0
-  p.notes[3][0][1] = 7
+  p.notes[3][0][1] = 9
   assert.throws(() => reload(p))
 })
 test('per-note volume and effects round trip and survive scale change', async () => {
@@ -59,4 +59,19 @@ test('per-note volume and effects round trip and survive scale change', async ()
   const bad = blank()
   bad.notes[1][0][0] = pack(1, 0, 2)
   assert.throws(() => reload(bad))
+})
+test('custom arpeggio and extra drums round trip; old melodies get default chord', () => {
+  const p = blank()
+  tone(p, 0, 'arp', 4)
+  tone(p, 4, 'arp', 7)
+  p.notes[3][0][0] = 8
+  p.notes[3][0][1] = 7
+  assert.deepEqual(reload(p), p)
+  delete p.melodies[0].arp
+  delete p.arp
+  const q = reload(p)
+  assert.equal(q.arp, 0)
+  assert.equal(q.melodies[0].arp, 0)
+  p.notes[3][0][0] = 9
+  assert.throws(() => reload(p))
 })

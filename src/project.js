@@ -6,6 +6,19 @@ export const controls = {
   oct: ['Oktaf', ['Rendah', 'Normal', 'Tinggi']],
   gate: ['Durasi nada', ['Pendek', 'Normal', 'Panjang']],
   fx: ['Efek', ['Tanpa efek', 'Vibrato', 'Pitch drop', 'Echo', 'Arpeggio']],
+  arp: [
+    'Akor arpeggio',
+    [
+      'Otomatis',
+      'Mayor',
+      'Minor',
+      'Sus4',
+      'Mayor 7',
+      'Minor 7',
+      'Power',
+      'Oktaf',
+    ],
+  ],
   scale: [
     'Tangga nada lagu',
     ['C mayor', 'A minor', 'C pentatonik', 'A minor harmonik', 'C kromatik'],
@@ -26,6 +39,27 @@ export const pitch = (v) => v & 31,
   volumeOf = (v) => (v >> 5) & 3,
   effectOf = (v) => v >> 7,
   pack = (r, vol = 0, fx = 0) => (r ? r | (vol << 5) | (fx << 7) : 0)
+// Semitone steps per arpeggio choice; null = major or minor from the song scale.
+export const arpChords = [
+  null,
+  [0, 4, 7],
+  [0, 3, 7],
+  [0, 5, 7],
+  [0, 4, 7, 11],
+  [0, 3, 7, 10],
+  [0, 7, 12],
+  [0, 12],
+]
+export const drumNames = [
+  'Kick',
+  'Snare',
+  'Hat',
+  'Open',
+  'Tom rendah',
+  'Tom tinggi',
+  'Crash',
+  'Clap',
+]
 export const themes = [
   ['Pixel Sunrise', 120, 0, [0, 4, 5, 3], 0x5515, 0],
   ['Gua Kristal', 95, 1, [0, 2, 5, 4], 0x4145, 2],
@@ -49,7 +83,7 @@ export const scales = [
   Array.from({ length: 13 }, (_, i) => i),
 ]
 export function defaults(t) {
-  return { voice: 0, oct: 1, gate: 1, fx: 0, scale: themes[t][2] }
+  return { voice: 0, oct: 1, gate: 1, fx: 0, arp: 0, scale: themes[t][2] }
 }
 export function midi(song, a, r) {
   return (
@@ -75,7 +109,7 @@ export function instrument(song, a) {
 }
 export function appendMelody(project) {
   project.melodies ??= []
-  project.melodies.push({ voice: 1, oct: 1, gate: 1, fx: 0 })
+  project.melodies.push({ voice: 1, oct: 1, gate: 1, fx: 0, arp: 0 })
   project.notes.push(project.notes[0].map(() => Array(16).fill(0)))
   project.vol.push(50)
 }
@@ -171,9 +205,10 @@ export function parseProject(text) {
   const legacy = tracks === 4 && p.melodies === undefined
   if (p.melodies === undefined) p.melodies = tracks === 5 ? [p.second] : []
   delete p.second
+  for (const m of p.melodies) if (m && m.arp === undefined) m.arp = 0
   if (
     !list(p.melodies, tracks - 4, (m) =>
-      ['voice', 'oct', 'gate', 'fx'].every((key) =>
+      ['voice', 'oct', 'gate', 'fx', 'arp'].every((key) =>
         valid(m[key], controls[key][1].length - 1),
       ),
     )
@@ -192,7 +227,10 @@ export function parseProject(text) {
           16,
           (v) =>
             Number.isInteger(v) &&
-            valid(pitch(v), i == 3 ? 4 : scales[p.scale].length) &&
+            valid(
+              pitch(v),
+              i == 3 ? drumNames.length : scales[p.scale].length,
+            ) &&
             (pitch(v) || !v) &&
             volumeOf(v) < noteVolumes.length &&
             effectOf(v) < (i > 0 && i < 4 ? 1 : noteEffects.length),

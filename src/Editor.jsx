@@ -15,6 +15,7 @@ import {
   effectOf,
   noteVolumes,
   noteEffects,
+  drumNames,
 } from './project.js'
 import { Icon } from './Controls.jsx'
 export function Bars({ editor, onion, setOnion }) {
@@ -276,7 +277,7 @@ export function Grid({ editor, onion, compact }) {
   const { song, track, bar, half, solo, go, edit, player } = editor
   const labels =
     track === 3
-      ? ['Kick', 'Snare', 'Hat', 'Open']
+      ? drumNames
       : scales[song.scale].map((_, i) => {
           const n = midi(song, track, i + 1)
           return (

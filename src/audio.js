@@ -1,4 +1,11 @@
-import { instrument, midi, pitch, volumeOf, effectOf } from './project.js'
+import {
+  instrument,
+  midi,
+  pitch,
+  volumeOf,
+  effectOf,
+  arpChords,
+} from './project.js'
 import encoder from './encoder.txt'
 const rate = 44100
 function lead(p, voice) {
@@ -47,7 +54,11 @@ export function render(
         fx = effectOf(cell) ? effectOf(cell) - 1 : synth.fx,
         gain = [1, 0.45, 1.45][volumeOf(cell)]
       const hz = a === 3 ? 0 : 440 * 2 ** ((midi(song, a, r) - 69) / 12)
-      let span = melodic ? [0.62, 1.65, 3.5][synth.gate] : [0, 1, 3.5, 1][a]
+      let span = melodic
+        ? [0.62, 1.65, 3.5][synth.gate]
+        : a === 3
+          ? [1, 1, 1, 1, 1.5, 1.5, 6, 1][r - 1]
+          : [0, 1, 3.5][a]
       if (melodic && !single && synth.gate === 2) {
         for (let k = i + 1; k < i + span && k < length * 16; k++)
           if (song.notes[a][from + (k >> 4)][k % 16]) span = k - i
@@ -68,11 +79,13 @@ export function render(
         }
       }
       const glide = (step * Math.min(1, span)) / rate
-      const arp = [
-        1,
-        2 ** (([1, 3].includes(song.scale) ? 3 : 4) / 12),
-        2 ** (7 / 12),
-      ]
+      const arp = (
+        (melodic && arpChords[synth.arp]) || [
+          0,
+          [1, 3].includes(song.scale) ? 3 : 4,
+          7,
+        ]
+      ).map((x) => 2 ** (x / 12))
       for (let j = 0; j < len; j++) {
         let t = j / rate,
           p = (t * hz) % 1,
@@ -82,7 +95,7 @@ export function render(
           let freq = hz
           if (fx === 1) freq *= 1 + 0.012 * Math.sin(40 * t)
           if (fx === 2) freq *= 1 - 0.19 * Math.exp(-40 * t)
-          if (fx === 4) freq *= arp[Math.floor(t * 30) % 3]
+          if (fx === 4) freq *= arp[Math.floor(t * 30) % arp.length]
           if (fx === 5 && t < glide) freq = start * (hz / start) ** (t / glide)
           p = phase % 1
           phase += freq / rate
@@ -97,11 +110,20 @@ export function render(
               ? 4 * Math.abs(p - 0.5) - 1
               : r == 1
                 ? Math.sin(6.283 * (53 * t + 3 * (1 - Math.exp(-55 * t))))
-                : noise * (r == 2 ? 1 : 0.55)
+                : r == 5 || r == 6
+                  ? Math.sin(
+                      6.283 *
+                        ((r == 5 ? 95 : 150) * t + 4 * (1 - Math.exp(-30 * t))),
+                    )
+                  : r == 8
+                    ? t < 0.03 && t % 0.01 > 0.005
+                      ? 0
+                      : noise
+                    : noise * (r == 2 ? 1 : r == 7 ? 0.5 : 0.55)
         const sample =
           ((v *
             Math.min(1, j / 65, (len - 1 - j) / 100) *
-            Math.exp(-u * (a == 3 ? [0, 4, 5, 12, 3][r] : 1)) *
+            Math.exp(-u * (a == 3 ? [0, 4, 5, 12, 3, 5, 5, 3, 7][r] : 1)) *
             song.vol[a] *
             gain) /
             100) *
