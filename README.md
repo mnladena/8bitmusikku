@@ -26,6 +26,8 @@ Pilih **Semua trek** atau **Trek aktif**, lalu tekan **Salin**. Pilih birama tuj
 
 Di tab Melodi, pilih suara, oktaf, durasi, dan efek. Mengganti tangga nada menyesuaikan empat trek bernada ke interval terdekat. Gunakan Urungkan untuk memulihkan nada sebelumnya. Memilih tema atau Acak lagu mengganti komposisi.
 
+Atur **Volume nada** (Normal, Pelan, Keras) dan, di trek melodi, **Efek nada** sebelum mengklik kotak. Efek nada menggantikan efek trek untuk nada itu saja. **Slide** meluncur dari nada sebelumnya di trek yang sama. Klik nada yang sudah ada dengan pengaturan berbeda untuk menimpanya, atau dengan pengaturan sama untuk menghapusnya.
+
 ## Lagu saya
 
 Pilih **Buat baru** untuk menamai lagu kosong, **Ganti nama** untuk mengubah judul, atau **Simpan sebagai** untuk membuat salinan yang bisa diedit terpisah. Pilih judul dari **Lagu saya** untuk berpindah lagu. **Hapus lagu** tersedia saat ada lebih dari satu lagu. Penghapusan bersifat permanen setelah konfirmasi.

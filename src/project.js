@@ -5,12 +5,27 @@ export const controls = {
   ],
   oct: ['Oktaf', ['Rendah', 'Normal', 'Tinggi']],
   gate: ['Durasi nada', ['Pendek', 'Normal', 'Panjang']],
-  fx: ['Efek', ['Tanpa efek', 'Vibrato', 'Slide', 'Echo', 'Arpeggio']],
+  fx: ['Efek', ['Tanpa efek', 'Vibrato', 'Pitch drop', 'Echo', 'Arpeggio']],
   scale: [
     'Tangga nada lagu',
     ['C mayor', 'A minor', 'C pentatonik', 'A minor harmonik', 'C kromatik'],
   ],
 }
+// Note cell = pitch | volume << 5 | effect << 7 (plain pitch numbers stay valid).
+export const noteVolumes = ['Normal', 'Pelan', 'Keras'],
+  noteEffects = [
+    'Ikut trek',
+    'Tanpa efek',
+    'Vibrato',
+    'Pitch drop',
+    'Echo',
+    'Arpeggio',
+    'Slide',
+  ]
+export const pitch = (v) => v & 31,
+  volumeOf = (v) => (v >> 5) & 3,
+  effectOf = (v) => v >> 7,
+  pack = (r, vol = 0, fx = 0) => (r ? r | (vol << 5) | (fx << 7) : 0)
 export const themes = [
   ['Pixel Sunrise', 120, 0, [0, 4, 5, 3], 0x5515, 0],
   ['Gua Kristal', 95, 1, [0, 2, 5, 4], 0x4145, 2],
@@ -136,7 +151,8 @@ export function tone(song, track, key, value) {
     )
     for (const part of song.notes.filter((_, i) => i !== 3))
       for (const row of part)
-        for (let i = 0; i < 16; i++) if (row[i]) row[i] = map[row[i] - 1]
+        for (let i = 0; i < 16; i++)
+          if (row[i]) row[i] = (row[i] & ~31) | map[pitch(row[i]) - 1]
   }
   if (key === 'scale') song.scale = value
   else instrument(song, track)[key] = value
@@ -171,7 +187,16 @@ export function parseProject(text) {
     !p.notes[0].length ||
     !list(p.notes, tracks, (a, i) =>
       list(a, p.notes[0].length, (b) =>
-        list(b, 16, (v) => valid(v, i == 3 ? 4 : scales[p.scale].length)),
+        list(
+          b,
+          16,
+          (v) =>
+            Number.isInteger(v) &&
+            valid(pitch(v), i == 3 ? 4 : scales[p.scale].length) &&
+            (pitch(v) || !v) &&
+            volumeOf(v) < noteVolumes.length &&
+            effectOf(v) < (i > 0 && i < 4 ? 1 : noteEffects.length),
+        ),
       ),
     )
   )

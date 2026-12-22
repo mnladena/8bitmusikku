@@ -21,8 +21,8 @@ function subscribe(fn) {
 const initial = (song) => ({ song, bar: 0, track: 0, half: 0, range: null })
 const messages = {
   ready: 'Perubahan akan disimpan otomatis di perangkat ini.',
-  saved: 'âœ“ Lagu tersimpan di perangkat ini.',
-  restored: 'âœ“ Lagu terakhir dibuka kembali.',
+  saved: '✓ Lagu tersimpan di perangkat ini.',
+  restored: '✓ Lagu terakhir dibuka kembali.',
   unavailable:
     'Pustaka tidak bisa dibuka. Gunakan Ekspor JSON untuk mencadangkan lagu.',
   conflict:
@@ -194,7 +194,7 @@ function App() {
               <b id="percent">{volume}%</b>
               <div className="space" />
               <button id="back" disabled={!history.length} onClick={undo}>
-                â†¶ Urungkan
+                ↶ Urungkan
               </button>
               <button onClick={() => edit((s) => s.notes[track][bar].fill(0))}>
                 Kosongkan trek di birama ini
@@ -202,11 +202,11 @@ function App() {
             </div>
           </article>
           <footer>
-            Klik kotak untuk memasang atau menghapus nada â€¢ Spasi untuk putar
+            Klik kotak untuk memasang atau menghapus nada • Spasi untuk putar
             atau jeda
             <br />
             <br />
-            MP3 menggunakan LAME melalui lamejs 1.2.1 Â·{' '}
+            MP3 menggunakan LAME melalui lamejs 1.2.1 ·{' '}
             <a
               style={{ color: 'inherit' }}
               href="https://lame.sourceforge.net/"
@@ -215,7 +215,7 @@ function App() {
             >
               LAME
             </a>{' '}
-            Â·{' '}
+            ·{' '}
             <a
               style={{ color: 'inherit' }}
               href="https://www.npmjs.com/package/lamejs/v/1.2.1"

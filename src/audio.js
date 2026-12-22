@@ -1,4 +1,4 @@
-import { instrument, midi } from './project.js'
+import { instrument, midi, pitch, volumeOf, effectOf } from './project.js'
 import encoder from './encoder.txt'
 const rate = 44100
 function lead(p, voice) {
@@ -41,18 +41,33 @@ export function render(
       melodic = a === 0 || a >= 4
     for (let i = 0; i < (single ? 1 : length * 16); i++) {
       if (single && single[0] != a) continue
-      let r = single ? single[1] : song.notes[a][from + (i >> 4)][i % 16]
-      if (!r) continue
+      const cell = single ? single[1] : song.notes[a][from + (i >> 4)][i % 16]
+      if (!cell) continue
+      const r = pitch(cell),
+        fx = effectOf(cell) ? effectOf(cell) - 1 : synth.fx,
+        gain = [1, 0.45, 1.45][volumeOf(cell)]
       const hz = a === 3 ? 0 : 440 * 2 ** ((midi(song, a, r) - 69) / 12)
       let span = melodic ? [0.62, 1.65, 3.5][synth.gate] : [0, 1, 3.5, 1][a]
       if (melodic && !single && synth.gate === 2) {
         for (let k = i + 1; k < i + span && k < length * 16; k++)
-          if (song.notes[0][from + (k >> 4)][k % 16]) span = k - i
+          if (song.notes[a][from + (k >> 4)][k % 16]) span = k - i
       }
       const startSample = Math.round(i * step)
       let len = Math.floor(Math.min(step * span, out.length - startSample)),
         s = 42,
-        phase = 0
+        phase = 0,
+        start = hz
+      if (fx === 5 && !single) {
+        // slide in from the previous note on this track (up to one bar back)
+        for (let k = i - 1; k >= Math.max(0, i - 16); k--) {
+          const prev = song.notes[a][from + (k >> 4)][k % 16]
+          if (prev) {
+            start = 440 * 2 ** ((midi(song, a, pitch(prev)) - 69) / 12)
+            break
+          }
+        }
+      }
+      const glide = (step * Math.min(1, span)) / rate
       const arp = [
         1,
         2 ** (([1, 3].includes(song.scale) ? 3 : 4) / 12),
@@ -65,9 +80,10 @@ export function render(
           noise = (s = (s * 16807) % 2147483647) / 1073741824 - 1
         if (melodic) {
           let freq = hz
-          if (synth.fx === 1) freq *= 1 + 0.012 * Math.sin(40 * t)
-          if (synth.fx === 2) freq *= 1 - 0.19 * Math.exp(-40 * t)
-          if (synth.fx === 4) freq *= arp[Math.floor(t * 30) % 3]
+          if (fx === 1) freq *= 1 + 0.012 * Math.sin(40 * t)
+          if (fx === 2) freq *= 1 - 0.19 * Math.exp(-40 * t)
+          if (fx === 4) freq *= arp[Math.floor(t * 30) % 3]
+          if (fx === 5 && t < glide) freq = start * (hz / start) ** (t / glide)
           p = phase % 1
           phase += freq / rate
         }
@@ -86,12 +102,13 @@ export function render(
           ((v *
             Math.min(1, j / 65, (len - 1 - j) / 100) *
             Math.exp(-u * (a == 3 ? [0, 4, 5, 12, 3][r] : 1)) *
-            song.vol[a]) /
+            song.vol[a] *
+            gain) /
             100) *
           (melodic ? 0.23 : [0, 0.16, 0.39, 0.47][a])
         const pos = startSample + j
         out[pos] += sample
-        if (melodic && synth.fx === 3) {
+        if (melodic && fx === 3) {
           for (let k = 1; k <= 2; k++) {
             const dest = pos + Math.round(2 * k * step)
             if (dest < out.length) out[dest] += sample * (k === 1 ? 0.36 : 0.14)

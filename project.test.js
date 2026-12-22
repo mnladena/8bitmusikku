@@ -46,3 +46,17 @@ test('invalid project data is rejected', () => {
   p.notes[3][0][1] = 7
   assert.throws(() => reload(p))
 })
+test('per-note volume and effects round trip and survive scale change', async () => {
+  const { pack, pitch } = await import('./src/project.js')
+  const p = blank()
+  p.notes[0][0][0] = pack(3, 2, 6)
+  p.notes[4][0][2] = pack(5, 1, 3)
+  p.notes[3][0][4] = pack(1, 2)
+  assert.deepEqual(reload(p), p)
+  tone(p, 0, 'scale', 2)
+  assert.equal(p.notes[0][0][0] >> 5, 2 | (6 << 2))
+  assert.ok(pitch(p.notes[0][0][0]) > 0)
+  const bad = blank()
+  bad.notes[1][0][0] = pack(1, 0, 2)
+  assert.throws(() => reload(bad))
+})

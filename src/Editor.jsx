@@ -9,6 +9,12 @@ import {
   waves,
   appendMelody,
   tone,
+  pitch,
+  pack,
+  volumeOf,
+  effectOf,
+  noteVolumes,
+  noteEffects,
 } from './project.js'
 import { Icon } from './Controls.jsx'
 export function Bars({ editor, onion, setOnion }) {
@@ -285,13 +291,18 @@ export function Grid({ editor, onion, compact }) {
     (_, i) => i + (compact ? half * 8 : 0),
   )
   const current = (i) => (player.position === bar * 16 + i ? ' now' : '')
+  const melodic = track === 0 || track >= 4
+  const [vol, setVol] = useState(0),
+    [fx, setFx] = useState(0)
+  const brush = (r) => pack(r, vol, melodic ? fx : 0)
   function note(i, r) {
-    const row = song.notes[track][bar]
-    const value = row[i] === r ? 0 : r
+    const old = song.notes[track][bar][i]
+    // tap empty/other pitch: place; tap same note with other settings: repaint; else erase
+    const value = old === brush(r) ? 0 : brush(r)
     const next = edit((s) => {
       s.notes[track][bar][i] = value
     })
-    if (value) player.preview(next, track, r)
+    if (value) player.preview(next, track, value)
   }
   return (
     <>
@@ -311,6 +322,30 @@ export function Grid({ editor, onion, compact }) {
           ))}
         </div>
       </div>
+      <div className="row" id="brush">
+        <label>
+          Volume nada
+          <select value={vol} onChange={(e) => setVol(+e.target.value)}>
+            {noteVolumes.map((v, i) => (
+              <option key={v} value={i}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        {melodic && (
+          <label>
+            Efek nada
+            <select value={fx} onChange={(e) => setFx(+e.target.value)}>
+              {noteEffects.map((v, i) => (
+                <option key={v} value={i}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
       <div className="scroll">
         <div id="grid">
           <div />
@@ -325,9 +360,12 @@ export function Grid({ editor, onion, compact }) {
               return [
                 <div key={label}>{label}</div>,
                 ...steps.map((i) => {
-                  const active = song.notes[track][bar][i] === r
+                  const cell = song.notes[track][bar][i]
+                  const active = pitch(cell) === r
                   const previous =
-                    onion && bar > 0 && song.notes[track][bar - 1][i] === r
+                    onion &&
+                    bar > 0 &&
+                    pitch(song.notes[track][bar - 1][i]) === r
                   const style = active
                     ? previous
                       ? 'on shared'
@@ -342,12 +380,26 @@ export function Grid({ editor, onion, compact }) {
                         label +
                         ' langkah ' +
                         (i + 1) +
+                        (active && volumeOf(cell)
+                          ? ', ' + noteVolumes[volumeOf(cell)]
+                          : '') +
+                        (active && effectOf(cell)
+                          ? ', ' + noteEffects[effectOf(cell)]
+                          : '') +
                         (previous ? ', ada di birama sebelumnya' : '')
+                      }
+                      data-fx={
+                        active && effectOf(cell)
+                          ? '~VDEAS'[effectOf(cell) - 1]
+                          : undefined
                       }
                       aria-pressed={active}
                       data-x={i}
                       className={
-                        ((i >> 2) % 2 ? 'alt ' : '') + style + current(i)
+                        ((i >> 2) % 2 ? 'alt ' : '') +
+                        style +
+                        (active ? ['', ' soft', ' loud'][volumeOf(cell)] : '') +
+                        current(i)
                       }
                       onClick={() => note(i, r)}
                     />

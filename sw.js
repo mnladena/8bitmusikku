@@ -1,5 +1,5 @@
 const cachePrefix = '8bitmusikku-' + self.registration.scope + '-'
-const version = cachePrefix + 'c7a96f72903ee74c'
+const version = cachePrefix + '88e67bd71b591ff9'
 const assets = [
   'index.html',
   '8bitmusikku.html',
